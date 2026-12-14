@@ -138,6 +138,10 @@
         forfeitRound: (id, round) => rpc('forfeit_round', { p_room_id: id, p_round_no: round }),
         heartbeat: (id) => rpc('heartbeat', { p_room_id: id }),
         advanceIfDue: (id) => rpc('advance_if_due', { p_room_id: id }),
+        /** 0010: tur sonucu ekranında "Sıradaki Tur" hazır onayı. */
+        readyNextRound: (id) => feature('ready_next_round', { p_room_id: id }),
+        /** 0010: kullanıcının son bitmiş online maçları + her turdaki vakaları. */
+        getMyMatchHistory: (limit) => feature('get_my_match_history', { p_limit: limit || 15 }),
         inviteFriend: (roomId, friendId) => rpc('invite_friend', { p_room_id: roomId, p_friend_id: friendId }),
         respondRoomInvite: (id, accept) => rpc('respond_room_invite', { p_invite_id: id, p_accept: !!accept }),
         getRoomState: (id) => rpc('get_room_state', { p_room_id: id }),

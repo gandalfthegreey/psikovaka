@@ -131,6 +131,17 @@ kim neyi değiştirdi, şu an kim hangi dosyada çalışıyor, sırada ne var.
 
 ## Değişiklik Günlüğü (en yeni en üstte)
 
+### 2026-12-14 18:10 — Gemini — Düello Tur Sayısı Düzeltmesi, 60 sn / Ortak "Sıradaki" Geçişi, Tur Sonu Klinik Bilgilendirme & Maç Geçmişi (0010)
+- **Dosyalar:** `supabase/migrations/0010_duello_gecis_ve_gecmis.sql`, `js/online/api.js`, `js/online/views.js`, `js/online/friends.js`, `js/online/lobby.js`, `js/online/match.js`, `js/online/online.js`, `css/online.css`, `PsikoVaka_Tam_Surum.html`.
+- **Ne değişti:**
+  1. **Düello tur sayısı (3/5/7/10):** `hp` (Can barı) biçiminde sunucunun `p_round_count`'u yoksayıp sabit 10 tur yapması ve "Düelloya çağır" / oda kurma / rövanş akışlarında tur sayısının gizlenmesi/sıfırlanması düzeltildi (`0010` + `views.js`, `friends.js`, `lobby.js`, `online.js`).
+  2. **Ortak "Sıradaki tur" düğmesi + 60 sn otomatik geçiş:** `default_intermission_sec` 60 sn'ye çıkarıldı; `room_players.ready_next_round` sütunu ve `ready_next_round(p_room_id)` RPC'si eklendi. Tur sonunda tüm aktif oyuncular `Sıradaki tur` düğmesine basınca yeni tur anında başlar, basılmazsa 60 sn sonunda otomatik geçer.
+  3. **Tur sonunda zengin klinik bilgilendirme & Vaka Raporu:** Tur sonucu ekranına açık gelen "Neden bu tanı?", **DSM-5-TR Klinik & Ölçüt / Terapi / Farmakoterapi Özeti** (`roundClinicalDetail`) ve tüm 6 ipucunu gösteren **`Tam vaka raporu & ipuçları`** penceresi (`openCaseReview`) eklendi.
+  4. **Maç & Vaka Geçmişi:** Maç sonu ekranına `📜 Bu maçın vakaları`, Online Merkezi'ne ise **`Maç geçmişi`** bölümü eklendi (`get_my_match_history` + `localStorage` yedeklemesi). Oyuncular geçmiş maçları açıp akıllarında kalan herhangi bir vakayı `📖 İncele` ile tüm 6 ipucu + açıklamasıyla okuyup kütüphaneye geçebiliyor.
+- **Neden:** Emre'nin bildirimi (3 tur seçilse de 10 tur olması, tur arası ortak geçiş + 1 dk bekleme süresi, tur sonunda detaylı bilgilendirme eksikliği ve geçmiş vakalara dönme isteği).
+- **Doğrulama:** `node --check` 6 online JS dosyasında temiz; `node build_portable_single_file.js` 778 vaka doğrulandı, Hata: 0.
+- **Açık kalan / dikkat:** Sunucu tarafındaki 60 sn geçiş, `ready_next_round` RPC, `hp` tur sayısı ve sunucu tabanlı maç geçmişi için `supabase/migrations/0010_duello_gecis_ve_gecmis.sql` dosyasının Supabase SQL Editor'da bir kez çalıştırılması gerekir (uygulanana kadar istemci yerel geçmişle ve uyarılarla sorunsuz çalışır). GitHub'a yükleme Emre'nin onayını bekliyor.
+
 ### 2026-11-23 21:46 — Gemini — Mobil Optimizasyon (Tırmanış, Ana Sayfa, Online Hub, Kütüphane)
 - **Dosyalar:** `js/tirmanis.js`, `css/tirmanis.css`, `css/anasayfa.css`, `css/kutuphane.css`, `css/style.css`, `PsikoVaka_Tam_Surum.html`.
 - **Ne değişti:**

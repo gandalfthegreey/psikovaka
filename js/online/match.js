@@ -12,10 +12,74 @@
     const { esc, icon, $ } = NS.util;
     const T = NS.T;
 
+    const HISTORY_KEY = 'psikovaka_online_history_v1';
     const M = {
         roundKey: null, saved: null, busy: false, hudTimer: null, overrides: false,
-        lastAnswer: null, keyIssues: [], finishedKey: null, prevHp: {}
+        lastAnswer: null, keyIssues: [], finishedKey: null, prevHp: {},
+        seenRounds: {}, nextBusy: false
     };
+
+    function rememberRound(s) {
+        if (!s || !s.room || !s.round || !s.round.case_id) return;
+        const rid = s.room.id, rno = s.round.round_no;
+        const rp = NS.rooms.myRound();
+        if (!M.seenRounds[rid]) M.seenRounds[rid] = {};
+        M.seenRounds[rid][rno] = {
+            round_no: rno,
+            case_id: s.round.case_id,
+            won: !!(rp && rp.won),
+            guess_count: (rp && rp.guess_count) || 0,
+            ek_ipucu: (rp && rp.ek_ipucu) || 0,
+            points: (rp && rp.points) || 0,
+            elapsed_sec: rp ? rp.elapsed_sec : null,
+            finish_reason: rp ? rp.finish_reason : null
+        };
+    }
+
+    function loadLocalHistory() {
+        try {
+            const arr = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+            return Array.isArray(arr) ? arr : [];
+        } catch (e) { return []; }
+    }
+
+    function saveMatchHistoryLocal(s) {
+        if (!s || !s.room || !s.room.id) return;
+        const me = myId();
+        const res = s.results || [];
+        const mine = res.find(x => x.user_id === me);
+        if (!mine) return;
+        const P = playersById(s);
+        const srvRounds = Array.isArray(s.rounds) && s.rounds.length ? s.rounds : [];
+        const localMap = M.seenRounds[s.room.id] || {};
+        const mergedMap = {};
+        srvRounds.forEach(rr => {
+            mergedMap[rr.round_no] = Object.assign({ round_no: rr.round_no, case_id: rr.case_id, won: false, guess_count: 0, points: 0 }, localMap[rr.round_no] || {});
+        });
+        Object.keys(localMap).forEach(k => { if (!mergedMap[k]) mergedMap[k] = localMap[k]; });
+        const rounds = Object.values(mergedMap).sort((a, b) => a.round_no - b.round_no);
+        const entry = {
+            room_id: s.room.id,
+            mode: s.room.mode,
+            format: s.room.format,
+            target_type: s.room.target_type,
+            round_count: s.room.round_count,
+            tek_hak: !!s.room.tek_hak,
+            kategori_gizli: !!s.room.kategori_gizli,
+            final_rank: mine.final_rank,
+            total_score: mine.total_score,
+            rp_delta: mine.rp_delta || 0,
+            finished_at: s.room.finished_at || new Date().toISOString(),
+            opponents: res.filter(x => x.user_id !== me).map(x => {
+                const p = P[x.user_id] || {};
+                return { username: p.username || 'Oyuncu', avatar: p.avatar, final_rank: x.final_rank, total_score: x.total_score };
+            }),
+            rounds
+        };
+        const list = loadLocalHistory().filter(x => x.room_id !== entry.room_id);
+        list.unshift(entry);
+        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 30))); } catch (e) {}
+    }
 
     const g = () => NS.game();
     const S = () => NS.rooms.state;
@@ -154,6 +218,7 @@
         if (M.roundKey !== key) {
             M.roundKey = key;
             M.finishedKey = null;
+            rememberRound(s);
             const caseObj = findCase(s.round.case_id);
             M.missingKey = null;
             if (!caseObj) {
@@ -613,26 +678,145 @@
     }
 
     /**
-     * Tur sonucu: "Neden bu tanı?" açıklaması (js/explain.js). Yalnızca sunucu turu kapattıktan sonra
-     * (bu görünüm zaten round_result / closed_at'te açılır) ve tanının bu kipte açıklandığı hedeflerde
-     * (tanı, kombo). Terapi/ilaç turunda sonuç ekranı tanıyı göstermediği için açıklama da gösterilmez.
-     * Maç içinde kütüphane bağlantısı yok (maçtan çıkarır).
+     * Tur sonucu: Detaylı "Neden bu tanı?" açıklaması + DSM-5-TR Klinik & Tedavi Bilgisi
+     * (diğer oyun modlarındaki gibi zengin bilgilendirme).
      */
     function roundExplain(s) {
         const X = global.PsikoVakaExplain;
         if (!X || !s.round || !(s.room.status === 'round_result' || s.round.closed_at)) return '';
-        if (!['diagnosis', 'combo'].includes(s.room.target_type)) return '';
         const c = findCase(s.round.case_id);
         if (!c || !X.has(c)) return '';
         const wrong = (s.my_guesses || []).filter(x => !x.is_correct && (s.room.target_type === 'diagnosis' || x.stage === 1)).map(x => x.item_id);
+        return `<div class="ol-explain">${X.render(c, { wrongIds: wrong, links: false, collapsed: false, idPrefix: 'oxp' })}</div>`;
+    }
+
+    function roundClinicalDetail(s, ans) {
+        if (!s || !s.round || !(s.room.status === 'round_result' || s.round.closed_at)) return '';
+        const c = findCase(s.round.case_id);
+        if (!c) return '';
         const gm = g();
-        const desktop = gm && gm.libIsDesktop ? gm.libIsDesktop() : false;
-        return `<div class="ol-explain">${X.render(c, { wrongIds: wrong, links: false, collapsed: !desktop, idPrefix: 'oxp' })}</div>`;
+        const manual = (typeof DSM5_MANUAL !== 'undefined' && DSM5_MANUAL && DSM5_MANUAL[c.diagnosisId]) ? DSM5_MANUAL[c.diagnosisId] : null;
+        const overview = (manual && manual.clinicalDescription && manual.clinicalDescription.overview) || '';
+        const criteria = c.dsmCriteriaSummary || '';
+        const therapyObj = gm && ans && ans.therapy_id ? (gm.therapies || []).find(t => t.id === ans.therapy_id) : null;
+        const pharmaObj = gm && ans && ans.pharmacology_id ? (gm.pharmacology || []).find(p => p.id === ans.pharmacology_id) : null;
+        const parts = [];
+        if (overview) parts.push(`<div class="ol-cd-blk"><strong>Klinik tablo:</strong> ${esc(overview)}</div>`);
+        if (criteria) parts.push(`<div class="ol-cd-blk"><strong>DSM-5-TR ölçüt özeti:</strong> ${esc(criteria)}</div>`);
+        if (therapyObj && ['therapy', 'combo'].includes(s.room.target_type)) {
+            const desc = therapyObj.description || therapyObj.mechanism || therapyObj.summary || '';
+            parts.push(`<div class="ol-cd-blk"><strong>Önerilen terapi (${esc(therapyObj.nameTr)}):</strong> ${esc(desc || c.treatmentModality || '')}</div>`);
+        }
+        if (pharmaObj && ['pharmacology', 'combo'].includes(s.room.target_type)) {
+            const desc = pharmaObj.description || pharmaObj.mechanism || pharmaObj.clinicalPearl || '';
+            parts.push(`<div class="ol-cd-blk"><strong>Farmakoterapi (${esc(pharmaObj.nameTr)}):</strong> ${esc(desc)}</div>`);
+        }
+        if (!parts.length) return '';
+        return `<details class="ol-details ol-clin-detail" open>
+            <summary>📚 Klinik bilgilendirme & DSM-5-TR özeti</summary>
+            <div class="ol-cd-body">${parts.join('')}</div>
+        </details>`;
+    }
+
+    /** Vaka İnceleme Sayfası: tüm 6 ipucu, doğru tanı/tedavi, tam DSM-5-TR açıklaması + maç dışında kütüphane bağlantısı. */
+    function openCaseReview(caseId, opts) {
+        const c = findCase(caseId);
+        if (!c) { NS.toast('Vaka ayrıntısı bulunamadı.'); return; }
+        const o = opts || {};
+        const ans = localAnswer(c);
+        const X = global.PsikoVakaExplain;
+        const manual = (typeof DSM5_MANUAL !== 'undefined' && DSM5_MANUAL && DSM5_MANUAL[c.diagnosisId]) ? DSM5_MANUAL[c.diagnosisId] : null;
+        const overview = (manual && manual.clinicalDescription && manual.clinicalDescription.overview) || '';
+        const clueLabels = ['Başvuru şikâyeti', 'Süre ve başlangıç', 'İşlevsellik ve davranış', 'Tıbbi dışlama ve tetikleyiciler', 'Ruhsal durum muayenesi', 'Kilit tanı kriteri'];
+        const cluesHtml = (c.clues || []).map((cl, i) => {
+            const txt = typeof cl === 'object' && cl !== null ? (cl.text || '') : String(cl || '');
+            return `<li class="ol-rev-clue"><span class="ol-rev-num">${i + 1}</span><div><strong>${esc(clueLabels[i] || `İpucu ${i + 1}`)}</strong><p>${esc(txt)}</p></div></li>`;
+        }).join('');
+        const body = `
+            <div class="ol-rev-head">
+                <div class="ol-rev-diag">
+                    <span class="ol-eyebrow">${esc(String(c.id || '').toUpperCase())} · ${esc(c.patientSummary || 'Danışan')}</span>
+                    <strong>${esc(itemName('diagnosis', c.diagnosisId))}</strong>
+                    ${ans && ans.therapy_id ? `<span class="ol-rev-tx">Terapi: ${esc(itemName('therapy', ans.therapy_id))}${ans.pharmacology_id ? ` · İlaç: ${esc(itemName('pharmacology', ans.pharmacology_id))}` : ''}</span>` : ''}
+                </div>
+            </div>
+            ${X && X.has(c) ? `<div class="ol-explain">${X.render(c, { wrongIds: [], links: false, collapsed: false, idPrefix: 'rvxp' })}</div>` : ''}
+            ${overview ? `<div class="ol-rev-box"><strong>Klinik özet</strong><p>${esc(overview)}</p></div>` : ''}
+            ${c.dsmCriteriaSummary ? `<div class="ol-rev-box"><strong>DSM-5-TR ölçüt özeti</strong><p>${esc(c.dsmCriteriaSummary)}</p></div>` : ''}
+            <details class="ol-details" open>
+                <summary>Vakanın 6 ipucu</summary>
+                <ol class="ol-rev-clues">${cluesHtml}</ol>
+            </details>`;
+        const actions = o.inMatch
+            ? [{ id: 'close', label: 'Kapat', kind: 'primary' }]
+            : [{ id: 'lib', label: 'Kütüphanede aç', kind: 'secondary', icon: 'book' }, { id: 'close', label: 'Kapat', kind: 'primary' }];
+        NS.ui.sheet({
+            title: 'Vaka raporu',
+            wide: true,
+            body,
+            actions,
+            onAction(id, sh) {
+                sh.close(true);
+                if (id === 'lib') {
+                    if (NS.app && NS.app.exitToHub) NS.app.exitToHub();
+                    location.hash = '#/kutuphane/tani/' + encodeURIComponent(c.diagnosisId);
+                }
+            }
+        });
+    }
+
+    function nextReadyStats(s) {
+        if (!s || !s.room) return { alive: 0, ready: 0, isMeReady: false, canClick: false };
+        const cur = s.room.current_round || 0;
+        const me = myId();
+        const active = (s.players || []).filter(p => !p.left_at && p.played && p.eliminated_round == null);
+        const ready = active.filter(p => Number(p.ready_next_round || 0) >= cur).length;
+        const meP = active.find(p => p.user_id === me);
+        return { alive: active.length, ready, isMeReady: !!(meP && Number(meP.ready_next_round || 0) >= cur), canClick: !!meP };
+    }
+
+    function updateNextReady() {
+        const btn = document.getElementById('btnOlNextRound');
+        const s = S();
+        if (!btn || !s || s.room.status !== 'round_result') return;
+        const st = nextReadyStats(s);
+        if (!st.canClick) { btn.hidden = true; return; }
+        btn.hidden = false;
+        btn.disabled = st.isMeReady || M.nextBusy;
+        btn.classList.toggle('btn-primary', !st.isMeReady);
+        btn.classList.toggle('btn-secondary', st.isMeReady);
+        btn.innerHTML = st.isMeReady
+            ? `${icon('check')}<span>Hazırsın (${st.ready}/${st.alive} · Diğer oyuncular bekleniyor)</span>`
+            : `${icon('arrow-right')}<span>Sıradaki tur${st.alive > 1 ? ` (${st.ready}/${st.alive} hazır)` : ''}</span>`;
+    }
+
+    async function clickNextRound(btn) {
+        const s = S();
+        if (!s || s.room.status !== 'round_result' || M.nextBusy) return;
+        M.nextBusy = true;
+        if (btn) { btn.disabled = true; btn.classList.add('is-loading'); }
+        const r = await NS.api.readyNextRound(s.room.id);
+        M.nextBusy = false;
+        if (btn) btn.classList.remove('is-loading');
+        if (!r.ok) {
+            if (r.error && r.error.code === 'UNSUPPORTED') {
+                NS.toast('Sunucu güncellemesi (0010) uygulanınca ortak geçiş aktif olacak; sayaç bitince otomatik geçer.');
+            } else {
+                NS.toast(r.error ? r.error.message : 'Geçiş gönderilemedi.');
+            }
+            if (btn) btn.disabled = false;
+            return;
+        }
+        const me = NS.rooms.me();
+        if (me) me.ready_next_round = s.room.current_round;
+        updateNextReady();
+        NS.rooms.refreshSoon();
     }
 
     function renderResult(root) {
         const s = S();
         if (!s || !s.round) return null;
+        rememberRound(s);
         const room = s.room, r = s.round;
         const ans = roundAnswer();
         const me = myId();
@@ -649,7 +833,8 @@
             const p = NS.rooms.player(r.eliminated_user_ids[0]);
             elimNote = `<div class="ol-elim-note${r.eliminated_user_ids[0] === me ? ' is-me' : ''}">${icon('flag')}<span>${r.eliminated_user_ids[0] === me ? 'Elendin. Maçı izlemeye devam edebilirsin.' : `${esc(p ? p.username : '')} elendi.`}</span></div>`;
         }
-        const title = room.format === 'bracket' ? `${bracketRoundName(r.round_no, room.round_count)} sonucu` : `Tur ${r.round_no} sonucu`;
+        const title = room.format === 'bracket' ? `${bracketRoundName(r.round_no, room.round_count)} sonucu` : `Tur ${r.round_no}/${room.round_count} sonucu`;
+        const stNext = nextReadyStats(s);
         root.innerHTML = `<div class="ol-view ol-result-view">
             ${topbar(title)}
             <div class="ol-view-body">
@@ -657,23 +842,29 @@
                     <span class="ol-eyebrow">Doğru cevap</span>
                     <span class="ol-answer-text">${ans ? esc(answerText(ans, room.target_type)) : 'Bu vaka bu sürümde yok (sunucu cevap anahtarı güncel değil).'}</span>
                     ${rpMe ? `<span class="ol-answer-me ${rpMe.won ? 'is-win' : 'is-loss'}">${icon(rpMe.won ? 'check' : 'x')}${rpMe.won ? `Sen: +${rpMe.points} puan` : `Sen: ${esc(T.finish[rpMe.finish_reason] || 'puan yok')}`}</span>` : `<span class="ol-answer-me">${icon('eye')}İzliyorsun</span>`}
+                    ${r.case_id && findCase(r.case_id) ? `<button class="btn btn-ghost btn-sm ol-rev-btn" type="button" data-ol-v="review-case" data-case-id="${esc(r.case_id)}" data-in-match="1" data-target="${esc(room.target_type)}">${icon('file')}<span>Tam vaka raporu & ipuçları</span></button>` : ''}
                 </div>
                 ${hp}
                 ${elimNote}
                 ${roundExplain(s)}
+                ${roundClinicalDetail(s, ans)}
                 ${room.format === 'bracket' ? `<div class="ol-bracket-wrap">${bracketHtml(s)}</div>` : resultRows(s)}
                 ${room.format === 'bracket' ? `<details class="ol-details"><summary>Bu turun puanları</summary>${resultRows(s)}</details>` : ''}
             </div>
-            <div class="ol-view-foot"><p class="ol-next-line" id="olNextLine" aria-live="polite"></p></div>
+            <div class="ol-view-foot ol-res-foot">
+                ${stNext.canClick ? `<button class="btn btn-primary btn-lg ol-next-btn" id="btnOlNextRound" type="button" data-ol-v="next-round">${icon('arrow-right')}<span>Sıradaki tur</span></button>` : ''}
+                <p class="ol-next-line" id="olNextLine" aria-live="polite"></p>
+            </div>
         </div>`;
         if (room.format === 'hp') animateHp(root);
+        updateNextReady();
         const tick = () => {
             const el = document.getElementById('olNextLine');
             const st = S();
             if (!el || !st) return;
             if (st.room.status === 'round_result' && st.room.next_round_at) {
                 const n = Math.max(0, Math.ceil(NS.clock.secUntil(st.room.next_round_at)));
-                el.innerHTML = `${icon('clock')}<span>${n > 0 ? `Sonraki tur ${n} sn içinde` : 'Sonraki tur başlıyor…'}</span>`;
+                el.innerHTML = `${icon('clock')}<span>${n > 0 ? `Herkes basmazsa ${n} sn sonra otomatik geçer` : 'Sonraki tur başlıyor…'}</span>`;
             } else el.innerHTML = `${icon('hourglass')}<span>Sonuçlar hesaplanıyor…</span>`;
         };
         tick();
@@ -790,6 +981,22 @@
             }
         }
         const bdHtml = mine ? rpBreakdownHtml(mine) : '';
+        saveMatchHistoryLocal(s);
+        // Maçtaki tüm vakalar (akılda kalan vakaya hemen geri dönmek için)
+        const histMatch = loadLocalHistory().find(x => x.room_id === room.id);
+        const playedRounds = (histMatch && histMatch.rounds && histMatch.rounds.length) ? histMatch.rounds : [];
+        const casesHtml = playedRounds.length ? `<details class="ol-details ol-final-cases" open>
+            <summary>📜 Bu maçın vakaları (${playedRounds.length})</summary>
+            <ul class="ol-hist-rounds">${playedRounds.map(rr => {
+                const c = findCase(rr.case_id);
+                const dName = c ? itemName('diagnosis', c.diagnosisId) : rr.case_id;
+                return `<li class="ol-hist-rrow">
+                    <span class="ol-hist-rno">Tur ${rr.round_no}</span>
+                    <span class="ol-hist-rname">${esc(dName)}</span>
+                    ${c ? `<button class="btn btn-ghost btn-sm" type="button" data-ol-v="review-case" data-case-id="${esc(c.id)}" data-in-match="0">📖 İncele</button>` : ''}
+                </li>`;
+            }).join('')}</ul>
+        </details>` : '';
         root.innerHTML = `<div class="ol-view ol-final-view">
             <header class="ol-topbar"><button class="icon-btn" type="button" data-ol-v="exit" aria-label="Çık">${icon('x')}</button>
                 <div class="ol-topbar-main"><h1 class="ol-topbar-title">Maç bitti</h1><div class="ol-topbar-chips"><span class="ol-chip-static">${esc(NS.roomTitle(room))}</span>${zorBadge()}</div></div></header>
@@ -809,6 +1016,7 @@
                 ${mine && mine.left_early ? `<div class="notice">${icon('info')}<span>${Number(mine.rp_delta) < 0 ? 'Maçtan erken ayrıldın: kalan turlar çözülemedi sayıldı.' : 'Maçtan erken ayrıldığın için Elo almadın.'}</span></div>` : ''}
                 ${league}
                 ${bdHtml}
+                ${casesHtml}
                 <ol class="ol-res-list">${res.map(x => {
                     const p = P[x.user_id] || {};
                     return `<li class="ol-res-row${x.user_id === me ? ' is-me' : ''}">
@@ -867,6 +1075,7 @@
     NS.match = {
         enterRound, exit, updateHud, finishLocal, renderCountdown, renderResult, renderSpectate, renderFinal, showRematchOffer,
         bracketHtml, openBracketSheet, myPairingDone, removeWaitPanel, findCase,
+        updateNextReady, clickNextRound, openCaseReview, loadLocalHistory,
         get keyIssues() { return M.keyIssues.slice(); },
         isMissingCase() { const s = S(); return !!(s && s.round && M.missingKey === s.room.id + ':' + s.round.round_no); },
         get active() { return M.overrides; }

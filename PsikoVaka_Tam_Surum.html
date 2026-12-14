@@ -5015,6 +5015,287 @@ body.ol-banners-docked .ol-banners { display: none; }
     .olr-motes { display: none; }
 }
 
+/* ==========================================================================
+   0010: Tur Geçişi ("Sıradaki Tur"), Klinik Bilgilendirme, Vaka Raporu & Maç Geçmişi
+   ========================================================================== */
+.ol-res-foot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+.ol-next-btn {
+    width: 100%;
+    max-width: 420px;
+    justify-content: center;
+}
+.ol-res-foot .ol-next-line {
+    min-height: 28px;
+    font-size: var(--text-xs);
+    margin: 0;
+}
+.ol-rev-btn {
+    align-self: flex-start;
+    margin-top: 6px;
+}
+
+.ol-clin-detail {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    padding: 0;
+    overflow: hidden;
+}
+.ol-clin-detail > summary {
+    padding: 12px 14px;
+    font-weight: var(--weight-semibold);
+    font-size: var(--text-sm);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.ol-clin-detail > summary::-webkit-details-marker { display: none; }
+.ol-cd-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 14px 14px;
+    border-top: 1px solid var(--color-border);
+    padding-top: 12px;
+}
+.ol-cd-blk {
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    color: var(--color-text-2);
+}
+.ol-cd-blk strong {
+    color: var(--color-text);
+}
+
+/* Vaka İnceleme Modalı (Sheet) */
+.ol-rev-head {
+    padding: 12px 14px;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    margin-bottom: 12px;
+}
+.ol-rev-diag {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.ol-rev-diag strong {
+    font-size: var(--text-lg);
+    color: var(--color-text);
+}
+.ol-rev-tx {
+    font-size: var(--text-xs);
+    color: var(--color-text-2);
+}
+.ol-rev-box {
+    margin: 12px 0;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    color: var(--color-text-2);
+}
+.ol-rev-box strong {
+    display: block;
+    color: var(--color-text);
+    margin-bottom: 4px;
+}
+.ol-rev-box p {
+    margin: 0;
+}
+.ol-rev-clues {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.ol-rev-clue {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+}
+.ol-rev-num {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+}
+.ol-rev-clue strong {
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--color-text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 2px;
+}
+.ol-rev-clue p {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--color-text);
+}
+
+/* Maç Sonu & Hub Maç Geçmişi */
+.ol-final-cases {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    overflow: hidden;
+}
+.ol-final-cases > summary {
+    padding: 12px 14px;
+    font-weight: var(--weight-semibold);
+    font-size: var(--text-sm);
+    cursor: pointer;
+}
+.ol-hist-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.ol-hist-card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    overflow: hidden;
+    transition: border-color 150ms ease;
+}
+.ol-hist-card[open] {
+    border-color: var(--color-border-strong);
+}
+.ol-hist-sum {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    cursor: pointer;
+    list-style: none;
+}
+.ol-hist-sum::-webkit-details-marker { display: none; }
+.ol-hist-rank {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--color-surface-3);
+    color: var(--color-text-2);
+    font-family: var(--font-mono);
+    font-weight: var(--weight-bold);
+    font-size: var(--text-xs);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.ol-hist-rank.is-win {
+    background: var(--color-success-soft);
+    color: var(--color-success);
+}
+.ol-hist-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.ol-hist-title {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.ol-hist-sub {
+    font-size: var(--text-xs);
+    color: var(--color-text-3);
+}
+.ol-hist-rp {
+    font-family: var(--font-mono);
+    font-weight: var(--weight-bold);
+    font-size: var(--text-xs);
+    color: var(--color-text-2);
+    flex-shrink: 0;
+}
+.ol-hist-rp.is-plus { color: var(--color-success); }
+.ol-hist-rp.is-minus { color: var(--color-danger); }
+
+.ol-hist-rounds {
+    list-style: none;
+    margin: 0;
+    padding: 6px 12px 10px;
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.ol-hist-rrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: var(--radius-md);
+    background: var(--color-surface-2);
+    font-size: var(--text-sm);
+}
+.ol-hist-rno {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-3);
+    flex-shrink: 0;
+}
+.ol-hist-st {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: var(--weight-bold);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.ol-hist-st.is-won { background: var(--color-success-soft); color: var(--color-success); }
+.ol-hist-st.is-lost { background: var(--color-danger-soft); color: var(--color-danger); }
+.ol-hist-rname {
+    flex: 1;
+    min-width: 0;
+    font-weight: var(--weight-medium);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+    .ol-hist-sum { padding: 10px 12px; gap: 8px; }
+    .ol-hist-rrow { gap: 6px; padding: 6px; }
+    .ol-hist-rname { font-size: var(--text-xs); }
+}
+
 </style>
     <style>
 /* ==========================================================================
@@ -85718,6 +85999,10 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
         forfeitRound: (id, round) => rpc('forfeit_round', { p_room_id: id, p_round_no: round }),
         heartbeat: (id) => rpc('heartbeat', { p_room_id: id }),
         advanceIfDue: (id) => rpc('advance_if_due', { p_room_id: id }),
+        /** 0010: tur sonucu ekranında "Sıradaki Tur" hazır onayı. */
+        readyNextRound: (id) => feature('ready_next_round', { p_room_id: id }),
+        /** 0010: kullanıcının son bitmiş online maçları + her turdaki vakaları. */
+        getMyMatchHistory: (limit) => feature('get_my_match_history', { p_limit: limit || 15 }),
         inviteFriend: (roomId, friendId) => rpc('invite_friend', { p_room_id: roomId, p_friend_id: friendId }),
         respondRoomInvite: (id, accept) => rpc('respond_room_invite', { p_invite_id: id, p_accept: !!accept }),
         getRoomState: (id) => rpc('get_room_state', { p_room_id: id }),
@@ -86194,6 +86479,7 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
         publicRooms: [],
         pubTimer: null,
         lbLoaded: false,
+        histLoaded: false,
         rendered: false
     };
 
@@ -86282,6 +86568,14 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
                         <div id="olFriendsMount"></div>
                     </section>
 
+                    <section class="ol-section" aria-labelledby="olHistTitle">
+                        <div class="ol-section-head">
+                            <h2 class="ol-section-title" id="olHistTitle">Maç geçmişi</h2>
+                            <button class="icon-btn icon-btn-sm" type="button" data-ol-hub="refresh-hist" aria-label="Geçmişi yenile">${icon('refresh')}</button>
+                        </div>
+                        <div class="ol-hist" id="olHistory" aria-live="polite"></div>
+                    </section>
+
                     <section class="ol-section" aria-labelledby="olLbTitle">
                         <div class="ol-section-head">
                             <h2 class="ol-section-title" id="olLbTitle">Sıralama</h2>
@@ -86293,12 +86587,14 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
                 </div>`;
             hub.rendered = true;
             hub.lbLoaded = false;
+            hub.histLoaded = false;
         }
         if (NS.quick) { NS.quick.bindCard(m); NS.quick.renderCard(); }
         if (NS.sinif) NS.sinif.renderHubCard($('#olSinifSlot', m));
         if (NS.friends) NS.friends.renderInto($('#olFriendsMount', m));
         renderPublicRooms();
         startHubLive();
+        if (!hub.histLoaded) loadMatchHistory();
         if (!hub.lbLoaded) loadLeaderboard();
     }
 
@@ -86344,7 +86640,7 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
         const myRoom = NS.rooms && NS.rooms.roomId;
         list.innerHTML = hub.publicRooms.map(r => {
             const host = r.host || {};
-            const fmt = `${T.target[r.target_type]} · ${r.format === 'rounds' ? r.round_count + ' tur' : T.format[r.format]}`;
+            const fmt = `${T.target[r.target_type]} · ${r.format === 'rounds' ? r.round_count + ' tur' : r.format === 'hp' ? `${T.format.hp} (${r.round_count} tur)` : T.format[r.format]}`;
             return `
             <div class="ol-pub-row">
                 <span class="ol-pub-icon ol-t-${esc(r.target_type)}">${icon(r.mode === 'tournament' ? 'trophy' : r.mode === 'ffa' ? 'users' : 'swords')}</span>
@@ -86384,8 +86680,97 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
             </li>`).join('')}</ol>`;
     }
 
+    function fmtHistDate(iso) {
+        if (!iso) return '';
+        try {
+            const d = new Date(iso);
+            if (!isFinite(d.getTime())) return '';
+            return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        } catch (e) { return ''; }
+    }
+
+    function caseTitle(caseId) {
+        if (!caseId) return '—';
+        const c = NS.match && NS.match.findCase ? NS.match.findCase(caseId) : null;
+        if (!c) return caseId;
+        const gm = NS.game();
+        const diag = gm && gm.diagnoses ? gm.diagnoses.find(d => d.id === c.diagnosisId) : null;
+        return diag ? diag.nameTr : (c.diagnosisId || caseId);
+    }
+
+    async function loadMatchHistory() {
+        const box = hub.mount && $('#olHistory', hub.mount);
+        if (!box) return;
+        hub.histLoaded = true;
+        box.innerHTML = `<div class="ol-skel"></div><div class="ol-skel"></div>`;
+        const localRows = (NS.match && NS.match.loadLocalHistory) ? NS.match.loadLocalHistory() : [];
+        let srvRows = [];
+        if (NS.api && NS.api.getMyMatchHistory) {
+            const r = await NS.api.getMyMatchHistory(15);
+            if (r.ok && Array.isArray(r.data)) srvRows = r.data;
+        }
+        // Sunucu + yerel kayıtları room_id üzerinden birleştir (0010 henüz uygulanmadıysa yerel geçmiş doğrudan çalışır)
+        const byId = new Map();
+        localRows.forEach(item => { if (item && item.room_id) byId.set(item.room_id, item); });
+        srvRows.forEach(item => {
+            if (!item || !item.room_id) return;
+            const prev = byId.get(item.room_id);
+            const mergedRounds = (Array.isArray(item.rounds) && item.rounds.length)
+                ? item.rounds
+                : (prev && Array.isArray(prev.rounds) ? prev.rounds : []);
+            byId.set(item.room_id, Object.assign({}, prev || {}, item, { rounds: mergedRounds }));
+        });
+        const list = Array.from(byId.values())
+            .sort((a, b) => Date.parse(b.finished_at || 0) - Date.parse(a.finished_at || 0))
+            .slice(0, 15);
+        if (!list.length) {
+            box.innerHTML = `<div class="ol-empty">${icon('clock')}<span>Henüz tamamlanmış online maçın yok. Maç bitirdiğinde oynanan tüm vakalar burada saklanır.</span></div>`;
+            return;
+        }
+        box.innerHTML = `<div class="ol-hist-list">${list.map(m => {
+            const rank = Number(m.final_rank) || 0;
+            const rp = Number(m.rp_delta) || 0;
+            const opps = Array.isArray(m.opponents) ? m.opponents : [];
+            const oppTxt = opps.length === 1
+                ? `vs ${opps[0].username || 'Oyuncu'}`
+                : opps.length > 1 ? `${opps.length} rakip` : 'Online maç';
+            const modeTxt = `${T.mode[m.mode] || m.mode || 'Maç'} · ${T.target[m.target_type] || m.target_type || ''}`;
+            const rounds = Array.isArray(m.rounds) ? m.rounds : [];
+            const rpTxt = rp > 0 ? `+${rp} Elo` : rp < 0 ? `−${Math.abs(rp)} Elo` : '0 Elo';
+            const rpCls = rp > 0 ? 'is-plus' : rp < 0 ? 'is-minus' : '';
+            const roundsHtml = rounds.length
+                ? `<ul class="ol-hist-rounds">${rounds.map(rr => {
+                    const hasCase = !!(NS.match && NS.match.findCase && NS.match.findCase(rr.case_id));
+                    const badge = rr.won === true ? '<span class="ol-hist-st is-won">✓</span>' : rr.won === false ? '<span class="ol-hist-st is-lost">✕</span>' : '';
+                    return `<li class="ol-hist-rrow">
+                        <span class="ol-hist-rno">Tur ${rr.round_no}</span>
+                        ${badge}
+                        <span class="ol-hist-rname">${esc(caseTitle(rr.case_id))}</span>
+                        ${hasCase ? `<button class="btn btn-ghost btn-sm" type="button" data-ol-review-case="${esc(rr.case_id)}">📖 İncele</button>` : ''}
+                    </li>`;
+                }).join('')}</ul>`
+                : `<p class="ol-muted ol-small" style="padding:8px 12px;margin:0;">Bu maç için tur kaydı bulunamadı.</p>`;
+            return `<details class="ol-hist-card">
+                <summary class="ol-hist-sum">
+                    <span class="ol-hist-rank${rank === 1 ? ' is-win' : ''}">${rank ? rank + '.' : '—'}</span>
+                    <span class="ol-hist-main">
+                        <span class="ol-hist-title">${esc(modeTxt)} <span class="ol-pub-dim">· ${esc(oppTxt)}</span></span>
+                        <span class="ol-hist-sub">${esc(fmtHistDate(m.finished_at))}${rounds.length ? ` · ${rounds.length} vaka` : ''}${m.total_score != null ? ` · ${m.total_score} puan` : ''}</span>
+                    </span>
+                    <span class="ol-hist-rp ${rpCls}">${esc(rpTxt)}</span>
+                </summary>
+                ${roundsHtml}
+            </details>`;
+        }).join('')}</div>`;
+    }
+
     function bindHub() {
         hub.mount.addEventListener('click', (e) => {
+            const rev = e.target.closest('[data-ol-review-case]');
+            if (rev && NS.match && NS.match.openCaseReview) {
+                NS.match.openCaseReview(rev.dataset.olReviewCase, { inMatch: false });
+                return;
+            }
             const b = e.target.closest('[data-ol-hub]');
             const j = e.target.closest('[data-ol-joincode]');
             const g = NS.game();
@@ -86398,6 +86783,7 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
             else if (act === 'username' && g && g.openUsernameModal) g.openUsernameModal();
             else if (act === 'retry') location.reload();
             else if (act === 'refresh-pub') { hub.pubLoaded = false; renderPublicRooms(); refreshPublicRooms(); }
+            else if (act === 'refresh-hist') loadMatchHistory();
             else if (act === 'refresh-lb') loadLeaderboard();
         });
         hub.mount.addEventListener('submit', (e) => {
@@ -86446,10 +86832,9 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
         return d;
     }
     function roundsFor(s) {
-        if (s.format === 'hp') return 10;
         if (s.format === 'battle') return s.capacity - 1;
         if (s.format === 'bracket') return s.capacity === 8 ? 3 : 2;
-        return s.rounds;
+        return s.rounds || 5;
     }
 
     /** Ayar formu HTML'i (oda kurma ve lobi ayarları ortak). opts.locked: mod/biçim değiştirilemez */
@@ -86487,11 +86872,12 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
                 ${chips('capacity', [4, 8].filter(n => !o.minCapacity || n >= o.minCapacity).map(n => ({ v: n, l: n + ' kişi' })), s.capacity, 'Kişi sayısı')}
                 <p class="ol-field-note">Oda dolmadan maç başlamaz.</p></fieldset>`;
         }
-        if (s.format === 'rounds') {
-            html += `<fieldset class="ol-field"><legend class="ol-legend">Tur sayısı</legend>
-                ${chips('rounds', [3, 5, 7, 10].map(n => ({ v: n, l: String(n) })), s.rounds, 'Tur sayısı')}</fieldset>`;
+        if (s.format === 'rounds' || s.format === 'hp') {
+            html += `<fieldset class="ol-field"><legend class="ol-legend">${s.format === 'hp' ? 'Maksimum tur sayısı' : 'Tur sayısı'}</legend>
+                ${chips('rounds', [3, 5, 7, 10].map(n => ({ v: n, l: String(n) })), s.rounds || 5, 'Tur sayısı')}
+                ${s.format === 'hp' ? `<p class="ol-field-note" data-ol-note="rounds">Can bitene kadar, en fazla ${s.rounds || 5} tur.</p>` : ''}</fieldset>`;
         } else {
-            html += `<p class="ol-field-note ol-rounds-note">${icon('info')}<span>${s.format === 'hp' ? 'Can bitene kadar, en fazla 10 tur.' : `Tur sayısı kişi sayısına göre: ${roundsFor(s)} tur.`}</span></p>`;
+            html += `<p class="ol-field-note ol-rounds-note">${icon('info')}<span>Tur sayısı kişi sayısına göre: ${roundsFor(s)} tur.</span></p>`;
         }
         if (s.format === 'bracket' && !o.locked) {
             html += `<fieldset class="ol-field"><legend class="ol-legend">Eşleştirme</legend>
@@ -86567,6 +86953,8 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
                 syncChecked(sh.body);
                 const note = sh.body.querySelector('[data-ol-note="target"]');
                 if (note) note.textContent = T.targetSub[s.target];
+                const rNote = sh.body.querySelector('[data-ol-note="rounds"]');
+                if (rNote && s.format === 'hp') rNote.textContent = `Can bitene kadar, en fazla ${s.rounds || 5} tur.`;
             }
         });
         return sh;
@@ -86581,7 +86969,7 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
     }
 
     NS.ui = { sheet, confirm, closeAllSheets, banner, closeBanner, setNavBadge, playerChip, settingsForm, readForm, syncChecked, roundsFor, defaultsFor, bindZorluk };
-    NS.hub = { mount: mountHub, render: renderHub, refreshPublicRooms, renderPublicRooms, loadLeaderboard, openCreateSheet, state: hubState, stop: stopHubLive };
+    NS.hub = { mount: mountHub, render: renderHub, refreshPublicRooms, renderPublicRooms, loadLeaderboard, loadMatchHistory, openCreateSheet, state: hubState, stop: stopHubLive };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -86888,8 +87276,8 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
     // ------------------------------------------------------------ düelloya çağır (ajan P)
     const CH_KEY = 'psikovaka_online_last_challenge';
     function lastChallenge() {
-        try { const v = JSON.parse(localStorage.getItem(CH_KEY) || 'null'); if (v && NS.T.target[v.target] && (v.format === 'rounds' || v.format === 'hp')) return v; } catch (e) { /* yok */ }
-        return { target: 'diagnosis', format: 'rounds' };
+        try { const v = JSON.parse(localStorage.getItem(CH_KEY) || 'null'); if (v && NS.T.target[v.target] && (v.format === 'rounds' || v.format === 'hp')) return { target: v.target, format: v.format, rounds: [3, 5, 7, 10].includes(Number(v.rounds)) ? Number(v.rounds) : 5 }; } catch (e) { /* yok */ }
+        return { target: 'diagnosis', format: 'rounds', rounds: 5 };
     }
     /** Arkadaş satırındaki "Düelloya çağır": küçük ayar sayfası → özel düello odası + davet → lobi. */
     function openChallengeSheet(user) {
@@ -86914,6 +87302,7 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
                     <fieldset class="ol-field"><legend class="ol-legend">Hedef</legend>${chips('target', ['diagnosis', 'therapy', 'pharmacology', 'combo'].map(t => ({ v: t, l: T.target[t] })), cur.target, 'Hedef')}</fieldset>
                     <fieldset class="ol-field"><legend class="ol-legend">Biçim</legend>${chips('format', [{ v: 'rounds', l: T.format.rounds }, { v: 'hp', l: T.format.hp }], cur.format, 'Biçim')}
                         <p class="ol-field-note" data-ol-ch-note>${esc(T.formatSub[cur.format])}</p></fieldset>
+                    <fieldset class="ol-field"><legend class="ol-legend">Tur sayısı</legend>${chips('rounds', [3, 5, 7, 10].map(n => ({ v: String(n), l: String(n) })), String(cur.rounds || 5), 'Tur sayısı')}</fieldset>
                 </form>
                 ${st.cls === 'off' ? `<div class="notice">${icon('info')}<span>${esc(user.username)} şu an çevrimdışı. Davet 10 dakika geçerli; bu sürede girerse görür.</span></div>` : ''}
                 <p class="ol-form-error" data-ol-err role="alert"></p>`,
@@ -86924,7 +87313,7 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
                 shx.setBusy('go', true);
                 const r = await challenge(user, cur);
                 shx.setBusy('go', false);
-                if (r.ok) { try { localStorage.setItem(CH_KEY, JSON.stringify({ target: cur.target, format: cur.format })); } catch (e) { /* yok */ } shx.close(true); }
+                if (r.ok) { try { localStorage.setItem(CH_KEY, JSON.stringify({ target: cur.target, format: cur.format, rounds: cur.rounds || 5 })); } catch (e) { /* yok */ } shx.close(true); }
                 else { const el = shx.body.querySelector('[data-ol-err]'); if (el) el.textContent = r.error.message; }
             }
         });
@@ -86937,7 +87326,7 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
         return sh;
     }
     async function challenge(user, o) {
-        const r = await NS.app.createRoom({ mode: 'duel', format: o.format === 'hp' ? 'hp' : 'rounds', target: o.target, capacity: 2, rounds: o.format === 'hp' ? null : 5, visibility: 'private' });
+        const r = await NS.app.createRoom({ mode: 'duel', format: o.format === 'hp' ? 'hp' : 'rounds', target: o.target, capacity: 2, rounds: Number(o.rounds) || 5, visibility: 'private' });
         if (!r.ok) return r;
         const ch = { roomId: r.data.id, user: { id: user.id, username: user.username, avatar: user.avatar }, inviteId: null, status: 'sending', at: Date.now() };
         NS.app.setChallenge(ch);
@@ -88266,7 +88655,7 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
         $('.ol-topbar-side', L.root).hidden = quick;
         $('#olLobbyTitle', L.root).textContent = quick ? `Hızlı eşleşme · ${T.mode[room.mode]}` : NS.roomTitle(room);
         $('#olLobbyCode', L.root).textContent = room.code;
-        const roundsTxt = room.format === 'rounds' ? `${room.round_count} tur` : room.format === 'hp' ? '600 can' : `${room.round_count} tur`;
+        const roundsTxt = room.format === 'hp' ? `600 can · maks. ${room.round_count} tur` : `${room.round_count} tur`;
         $('#olLobbyChips', L.root).innerHTML = `
             <span class="ol-chip-static ol-t-${esc(room.target_type)}">${icon(T.targetIcon[room.target_type])}${esc(T.target[room.target_type])}</span>
             <span class="ol-chip-static">${icon('clock')}${esc(roundsTxt)} · ${Math.round(room.round_time_limit_sec / 60 * 10) / 10} dk</span>
@@ -88954,7 +89343,12 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
         });
         if (unsupported) sh.body.querySelectorAll('input, [data-zorluk]').forEach(i => { i.disabled = true; });
         NS.ui.bindZorluk(sh.body);
-        sh.body.addEventListener('change', () => { NS.ui.syncChecked(sh.body); });
+        sh.body.addEventListener('change', () => {
+            NS.ui.syncChecked(sh.body);
+            const curNow = NS.ui.readForm(sh.body, cur);
+            const rNote = sh.body.querySelector('[data-ol-note="rounds"]');
+            if (rNote && curNow.format === 'hp') rNote.textContent = `Can bitene kadar, en fazla ${curNow.rounds || 5} tur.`;
+        });
     }
 
     function cleanupNodes() {
@@ -88995,10 +89389,74 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
     const { esc, icon, $ } = NS.util;
     const T = NS.T;
 
+    const HISTORY_KEY = 'psikovaka_online_history_v1';
     const M = {
         roundKey: null, saved: null, busy: false, hudTimer: null, overrides: false,
-        lastAnswer: null, keyIssues: [], finishedKey: null, prevHp: {}
+        lastAnswer: null, keyIssues: [], finishedKey: null, prevHp: {},
+        seenRounds: {}, nextBusy: false
     };
+
+    function rememberRound(s) {
+        if (!s || !s.room || !s.round || !s.round.case_id) return;
+        const rid = s.room.id, rno = s.round.round_no;
+        const rp = NS.rooms.myRound();
+        if (!M.seenRounds[rid]) M.seenRounds[rid] = {};
+        M.seenRounds[rid][rno] = {
+            round_no: rno,
+            case_id: s.round.case_id,
+            won: !!(rp && rp.won),
+            guess_count: (rp && rp.guess_count) || 0,
+            ek_ipucu: (rp && rp.ek_ipucu) || 0,
+            points: (rp && rp.points) || 0,
+            elapsed_sec: rp ? rp.elapsed_sec : null,
+            finish_reason: rp ? rp.finish_reason : null
+        };
+    }
+
+    function loadLocalHistory() {
+        try {
+            const arr = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+            return Array.isArray(arr) ? arr : [];
+        } catch (e) { return []; }
+    }
+
+    function saveMatchHistoryLocal(s) {
+        if (!s || !s.room || !s.room.id) return;
+        const me = myId();
+        const res = s.results || [];
+        const mine = res.find(x => x.user_id === me);
+        if (!mine) return;
+        const P = playersById(s);
+        const srvRounds = Array.isArray(s.rounds) && s.rounds.length ? s.rounds : [];
+        const localMap = M.seenRounds[s.room.id] || {};
+        const mergedMap = {};
+        srvRounds.forEach(rr => {
+            mergedMap[rr.round_no] = Object.assign({ round_no: rr.round_no, case_id: rr.case_id, won: false, guess_count: 0, points: 0 }, localMap[rr.round_no] || {});
+        });
+        Object.keys(localMap).forEach(k => { if (!mergedMap[k]) mergedMap[k] = localMap[k]; });
+        const rounds = Object.values(mergedMap).sort((a, b) => a.round_no - b.round_no);
+        const entry = {
+            room_id: s.room.id,
+            mode: s.room.mode,
+            format: s.room.format,
+            target_type: s.room.target_type,
+            round_count: s.room.round_count,
+            tek_hak: !!s.room.tek_hak,
+            kategori_gizli: !!s.room.kategori_gizli,
+            final_rank: mine.final_rank,
+            total_score: mine.total_score,
+            rp_delta: mine.rp_delta || 0,
+            finished_at: s.room.finished_at || new Date().toISOString(),
+            opponents: res.filter(x => x.user_id !== me).map(x => {
+                const p = P[x.user_id] || {};
+                return { username: p.username || 'Oyuncu', avatar: p.avatar, final_rank: x.final_rank, total_score: x.total_score };
+            }),
+            rounds
+        };
+        const list = loadLocalHistory().filter(x => x.room_id !== entry.room_id);
+        list.unshift(entry);
+        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 30))); } catch (e) {}
+    }
 
     const g = () => NS.game();
     const S = () => NS.rooms.state;
@@ -89137,6 +89595,7 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
         if (M.roundKey !== key) {
             M.roundKey = key;
             M.finishedKey = null;
+            rememberRound(s);
             const caseObj = findCase(s.round.case_id);
             M.missingKey = null;
             if (!caseObj) {
@@ -89596,26 +90055,145 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
     }
 
     /**
-     * Tur sonucu: "Neden bu tanı?" açıklaması (js/explain.js). Yalnızca sunucu turu kapattıktan sonra
-     * (bu görünüm zaten round_result / closed_at'te açılır) ve tanının bu kipte açıklandığı hedeflerde
-     * (tanı, kombo). Terapi/ilaç turunda sonuç ekranı tanıyı göstermediği için açıklama da gösterilmez.
-     * Maç içinde kütüphane bağlantısı yok (maçtan çıkarır).
+     * Tur sonucu: Detaylı "Neden bu tanı?" açıklaması + DSM-5-TR Klinik & Tedavi Bilgisi
+     * (diğer oyun modlarındaki gibi zengin bilgilendirme).
      */
     function roundExplain(s) {
         const X = global.PsikoVakaExplain;
         if (!X || !s.round || !(s.room.status === 'round_result' || s.round.closed_at)) return '';
-        if (!['diagnosis', 'combo'].includes(s.room.target_type)) return '';
         const c = findCase(s.round.case_id);
         if (!c || !X.has(c)) return '';
         const wrong = (s.my_guesses || []).filter(x => !x.is_correct && (s.room.target_type === 'diagnosis' || x.stage === 1)).map(x => x.item_id);
+        return `<div class="ol-explain">${X.render(c, { wrongIds: wrong, links: false, collapsed: false, idPrefix: 'oxp' })}</div>`;
+    }
+
+    function roundClinicalDetail(s, ans) {
+        if (!s || !s.round || !(s.room.status === 'round_result' || s.round.closed_at)) return '';
+        const c = findCase(s.round.case_id);
+        if (!c) return '';
         const gm = g();
-        const desktop = gm && gm.libIsDesktop ? gm.libIsDesktop() : false;
-        return `<div class="ol-explain">${X.render(c, { wrongIds: wrong, links: false, collapsed: !desktop, idPrefix: 'oxp' })}</div>`;
+        const manual = (typeof DSM5_MANUAL !== 'undefined' && DSM5_MANUAL && DSM5_MANUAL[c.diagnosisId]) ? DSM5_MANUAL[c.diagnosisId] : null;
+        const overview = (manual && manual.clinicalDescription && manual.clinicalDescription.overview) || '';
+        const criteria = c.dsmCriteriaSummary || '';
+        const therapyObj = gm && ans && ans.therapy_id ? (gm.therapies || []).find(t => t.id === ans.therapy_id) : null;
+        const pharmaObj = gm && ans && ans.pharmacology_id ? (gm.pharmacology || []).find(p => p.id === ans.pharmacology_id) : null;
+        const parts = [];
+        if (overview) parts.push(`<div class="ol-cd-blk"><strong>Klinik tablo:</strong> ${esc(overview)}</div>`);
+        if (criteria) parts.push(`<div class="ol-cd-blk"><strong>DSM-5-TR ölçüt özeti:</strong> ${esc(criteria)}</div>`);
+        if (therapyObj && ['therapy', 'combo'].includes(s.room.target_type)) {
+            const desc = therapyObj.description || therapyObj.mechanism || therapyObj.summary || '';
+            parts.push(`<div class="ol-cd-blk"><strong>Önerilen terapi (${esc(therapyObj.nameTr)}):</strong> ${esc(desc || c.treatmentModality || '')}</div>`);
+        }
+        if (pharmaObj && ['pharmacology', 'combo'].includes(s.room.target_type)) {
+            const desc = pharmaObj.description || pharmaObj.mechanism || pharmaObj.clinicalPearl || '';
+            parts.push(`<div class="ol-cd-blk"><strong>Farmakoterapi (${esc(pharmaObj.nameTr)}):</strong> ${esc(desc)}</div>`);
+        }
+        if (!parts.length) return '';
+        return `<details class="ol-details ol-clin-detail" open>
+            <summary>📚 Klinik bilgilendirme & DSM-5-TR özeti</summary>
+            <div class="ol-cd-body">${parts.join('')}</div>
+        </details>`;
+    }
+
+    /** Vaka İnceleme Sayfası: tüm 6 ipucu, doğru tanı/tedavi, tam DSM-5-TR açıklaması + maç dışında kütüphane bağlantısı. */
+    function openCaseReview(caseId, opts) {
+        const c = findCase(caseId);
+        if (!c) { NS.toast('Vaka ayrıntısı bulunamadı.'); return; }
+        const o = opts || {};
+        const ans = localAnswer(c);
+        const X = global.PsikoVakaExplain;
+        const manual = (typeof DSM5_MANUAL !== 'undefined' && DSM5_MANUAL && DSM5_MANUAL[c.diagnosisId]) ? DSM5_MANUAL[c.diagnosisId] : null;
+        const overview = (manual && manual.clinicalDescription && manual.clinicalDescription.overview) || '';
+        const clueLabels = ['Başvuru şikâyeti', 'Süre ve başlangıç', 'İşlevsellik ve davranış', 'Tıbbi dışlama ve tetikleyiciler', 'Ruhsal durum muayenesi', 'Kilit tanı kriteri'];
+        const cluesHtml = (c.clues || []).map((cl, i) => {
+            const txt = typeof cl === 'object' && cl !== null ? (cl.text || '') : String(cl || '');
+            return `<li class="ol-rev-clue"><span class="ol-rev-num">${i + 1}</span><div><strong>${esc(clueLabels[i] || `İpucu ${i + 1}`)}</strong><p>${esc(txt)}</p></div></li>`;
+        }).join('');
+        const body = `
+            <div class="ol-rev-head">
+                <div class="ol-rev-diag">
+                    <span class="ol-eyebrow">${esc(String(c.id || '').toUpperCase())} · ${esc(c.patientSummary || 'Danışan')}</span>
+                    <strong>${esc(itemName('diagnosis', c.diagnosisId))}</strong>
+                    ${ans && ans.therapy_id ? `<span class="ol-rev-tx">Terapi: ${esc(itemName('therapy', ans.therapy_id))}${ans.pharmacology_id ? ` · İlaç: ${esc(itemName('pharmacology', ans.pharmacology_id))}` : ''}</span>` : ''}
+                </div>
+            </div>
+            ${X && X.has(c) ? `<div class="ol-explain">${X.render(c, { wrongIds: [], links: false, collapsed: false, idPrefix: 'rvxp' })}</div>` : ''}
+            ${overview ? `<div class="ol-rev-box"><strong>Klinik özet</strong><p>${esc(overview)}</p></div>` : ''}
+            ${c.dsmCriteriaSummary ? `<div class="ol-rev-box"><strong>DSM-5-TR ölçüt özeti</strong><p>${esc(c.dsmCriteriaSummary)}</p></div>` : ''}
+            <details class="ol-details" open>
+                <summary>Vakanın 6 ipucu</summary>
+                <ol class="ol-rev-clues">${cluesHtml}</ol>
+            </details>`;
+        const actions = o.inMatch
+            ? [{ id: 'close', label: 'Kapat', kind: 'primary' }]
+            : [{ id: 'lib', label: 'Kütüphanede aç', kind: 'secondary', icon: 'book' }, { id: 'close', label: 'Kapat', kind: 'primary' }];
+        NS.ui.sheet({
+            title: 'Vaka raporu',
+            wide: true,
+            body,
+            actions,
+            onAction(id, sh) {
+                sh.close(true);
+                if (id === 'lib') {
+                    if (NS.app && NS.app.exitToHub) NS.app.exitToHub();
+                    location.hash = '#/kutuphane/tani/' + encodeURIComponent(c.diagnosisId);
+                }
+            }
+        });
+    }
+
+    function nextReadyStats(s) {
+        if (!s || !s.room) return { alive: 0, ready: 0, isMeReady: false, canClick: false };
+        const cur = s.room.current_round || 0;
+        const me = myId();
+        const active = (s.players || []).filter(p => !p.left_at && p.played && p.eliminated_round == null);
+        const ready = active.filter(p => Number(p.ready_next_round || 0) >= cur).length;
+        const meP = active.find(p => p.user_id === me);
+        return { alive: active.length, ready, isMeReady: !!(meP && Number(meP.ready_next_round || 0) >= cur), canClick: !!meP };
+    }
+
+    function updateNextReady() {
+        const btn = document.getElementById('btnOlNextRound');
+        const s = S();
+        if (!btn || !s || s.room.status !== 'round_result') return;
+        const st = nextReadyStats(s);
+        if (!st.canClick) { btn.hidden = true; return; }
+        btn.hidden = false;
+        btn.disabled = st.isMeReady || M.nextBusy;
+        btn.classList.toggle('btn-primary', !st.isMeReady);
+        btn.classList.toggle('btn-secondary', st.isMeReady);
+        btn.innerHTML = st.isMeReady
+            ? `${icon('check')}<span>Hazırsın (${st.ready}/${st.alive} · Diğer oyuncular bekleniyor)</span>`
+            : `${icon('arrow-right')}<span>Sıradaki tur${st.alive > 1 ? ` (${st.ready}/${st.alive} hazır)` : ''}</span>`;
+    }
+
+    async function clickNextRound(btn) {
+        const s = S();
+        if (!s || s.room.status !== 'round_result' || M.nextBusy) return;
+        M.nextBusy = true;
+        if (btn) { btn.disabled = true; btn.classList.add('is-loading'); }
+        const r = await NS.api.readyNextRound(s.room.id);
+        M.nextBusy = false;
+        if (btn) btn.classList.remove('is-loading');
+        if (!r.ok) {
+            if (r.error && r.error.code === 'UNSUPPORTED') {
+                NS.toast('Sunucu güncellemesi (0010) uygulanınca ortak geçiş aktif olacak; sayaç bitince otomatik geçer.');
+            } else {
+                NS.toast(r.error ? r.error.message : 'Geçiş gönderilemedi.');
+            }
+            if (btn) btn.disabled = false;
+            return;
+        }
+        const me = NS.rooms.me();
+        if (me) me.ready_next_round = s.room.current_round;
+        updateNextReady();
+        NS.rooms.refreshSoon();
     }
 
     function renderResult(root) {
         const s = S();
         if (!s || !s.round) return null;
+        rememberRound(s);
         const room = s.room, r = s.round;
         const ans = roundAnswer();
         const me = myId();
@@ -89632,7 +90210,8 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
             const p = NS.rooms.player(r.eliminated_user_ids[0]);
             elimNote = `<div class="ol-elim-note${r.eliminated_user_ids[0] === me ? ' is-me' : ''}">${icon('flag')}<span>${r.eliminated_user_ids[0] === me ? 'Elendin. Maçı izlemeye devam edebilirsin.' : `${esc(p ? p.username : '')} elendi.`}</span></div>`;
         }
-        const title = room.format === 'bracket' ? `${bracketRoundName(r.round_no, room.round_count)} sonucu` : `Tur ${r.round_no} sonucu`;
+        const title = room.format === 'bracket' ? `${bracketRoundName(r.round_no, room.round_count)} sonucu` : `Tur ${r.round_no}/${room.round_count} sonucu`;
+        const stNext = nextReadyStats(s);
         root.innerHTML = `<div class="ol-view ol-result-view">
             ${topbar(title)}
             <div class="ol-view-body">
@@ -89640,23 +90219,29 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
                     <span class="ol-eyebrow">Doğru cevap</span>
                     <span class="ol-answer-text">${ans ? esc(answerText(ans, room.target_type)) : 'Bu vaka bu sürümde yok (sunucu cevap anahtarı güncel değil).'}</span>
                     ${rpMe ? `<span class="ol-answer-me ${rpMe.won ? 'is-win' : 'is-loss'}">${icon(rpMe.won ? 'check' : 'x')}${rpMe.won ? `Sen: +${rpMe.points} puan` : `Sen: ${esc(T.finish[rpMe.finish_reason] || 'puan yok')}`}</span>` : `<span class="ol-answer-me">${icon('eye')}İzliyorsun</span>`}
+                    ${r.case_id && findCase(r.case_id) ? `<button class="btn btn-ghost btn-sm ol-rev-btn" type="button" data-ol-v="review-case" data-case-id="${esc(r.case_id)}" data-in-match="1" data-target="${esc(room.target_type)}">${icon('file')}<span>Tam vaka raporu & ipuçları</span></button>` : ''}
                 </div>
                 ${hp}
                 ${elimNote}
                 ${roundExplain(s)}
+                ${roundClinicalDetail(s, ans)}
                 ${room.format === 'bracket' ? `<div class="ol-bracket-wrap">${bracketHtml(s)}</div>` : resultRows(s)}
                 ${room.format === 'bracket' ? `<details class="ol-details"><summary>Bu turun puanları</summary>${resultRows(s)}</details>` : ''}
             </div>
-            <div class="ol-view-foot"><p class="ol-next-line" id="olNextLine" aria-live="polite"></p></div>
+            <div class="ol-view-foot ol-res-foot">
+                ${stNext.canClick ? `<button class="btn btn-primary btn-lg ol-next-btn" id="btnOlNextRound" type="button" data-ol-v="next-round">${icon('arrow-right')}<span>Sıradaki tur</span></button>` : ''}
+                <p class="ol-next-line" id="olNextLine" aria-live="polite"></p>
+            </div>
         </div>`;
         if (room.format === 'hp') animateHp(root);
+        updateNextReady();
         const tick = () => {
             const el = document.getElementById('olNextLine');
             const st = S();
             if (!el || !st) return;
             if (st.room.status === 'round_result' && st.room.next_round_at) {
                 const n = Math.max(0, Math.ceil(NS.clock.secUntil(st.room.next_round_at)));
-                el.innerHTML = `${icon('clock')}<span>${n > 0 ? `Sonraki tur ${n} sn içinde` : 'Sonraki tur başlıyor…'}</span>`;
+                el.innerHTML = `${icon('clock')}<span>${n > 0 ? `Herkes basmazsa ${n} sn sonra otomatik geçer` : 'Sonraki tur başlıyor…'}</span>`;
             } else el.innerHTML = `${icon('hourglass')}<span>Sonuçlar hesaplanıyor…</span>`;
         };
         tick();
@@ -89773,6 +90358,22 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
             }
         }
         const bdHtml = mine ? rpBreakdownHtml(mine) : '';
+        saveMatchHistoryLocal(s);
+        // Maçtaki tüm vakalar (akılda kalan vakaya hemen geri dönmek için)
+        const histMatch = loadLocalHistory().find(x => x.room_id === room.id);
+        const playedRounds = (histMatch && histMatch.rounds && histMatch.rounds.length) ? histMatch.rounds : [];
+        const casesHtml = playedRounds.length ? `<details class="ol-details ol-final-cases" open>
+            <summary>📜 Bu maçın vakaları (${playedRounds.length})</summary>
+            <ul class="ol-hist-rounds">${playedRounds.map(rr => {
+                const c = findCase(rr.case_id);
+                const dName = c ? itemName('diagnosis', c.diagnosisId) : rr.case_id;
+                return `<li class="ol-hist-rrow">
+                    <span class="ol-hist-rno">Tur ${rr.round_no}</span>
+                    <span class="ol-hist-rname">${esc(dName)}</span>
+                    ${c ? `<button class="btn btn-ghost btn-sm" type="button" data-ol-v="review-case" data-case-id="${esc(c.id)}" data-in-match="0">📖 İncele</button>` : ''}
+                </li>`;
+            }).join('')}</ul>
+        </details>` : '';
         root.innerHTML = `<div class="ol-view ol-final-view">
             <header class="ol-topbar"><button class="icon-btn" type="button" data-ol-v="exit" aria-label="Çık">${icon('x')}</button>
                 <div class="ol-topbar-main"><h1 class="ol-topbar-title">Maç bitti</h1><div class="ol-topbar-chips"><span class="ol-chip-static">${esc(NS.roomTitle(room))}</span>${zorBadge()}</div></div></header>
@@ -89792,6 +90393,7 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
                 ${mine && mine.left_early ? `<div class="notice">${icon('info')}<span>${Number(mine.rp_delta) < 0 ? 'Maçtan erken ayrıldın: kalan turlar çözülemedi sayıldı.' : 'Maçtan erken ayrıldığın için Elo almadın.'}</span></div>` : ''}
                 ${league}
                 ${bdHtml}
+                ${casesHtml}
                 <ol class="ol-res-list">${res.map(x => {
                     const p = P[x.user_id] || {};
                     return `<li class="ol-res-row${x.user_id === me ? ' is-me' : ''}">
@@ -89850,6 +90452,7 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
     NS.match = {
         enterRound, exit, updateHud, finishLocal, renderCountdown, renderResult, renderSpectate, renderFinal, showRematchOffer,
         bracketHtml, openBracketSheet, myPairingDone, removeWaitPanel, findCase,
+        updateNextReady, clickNextRound, openCaseReview, loadLocalHistory,
         get keyIssues() { return M.keyIssues.slice(); },
         isMissingCase() { const s = S(); return !!(s && s.round && M.missingKey === s.room.id + ':' + s.round.round_no); },
         get active() { return M.overrides; }
@@ -92688,7 +93291,10 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
             A.sig = sig;
             return;
         }
-        if (A.view === view && A.sig === sig) return;
+        if (A.view === view && A.sig === sig) {
+            if (view === 'result' && NS.match && NS.match.updateNextReady) NS.match.updateNextReady();
+            return;
+        }
         A.sig = sig;
         clearView();
         A.view = view;
@@ -92737,6 +93343,8 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
         else if (act === 'exit') exitToHub();
         else if (act === 'leagues') { e.preventDefault(); exitToHub(); location.hash = '#/ligler'; }
         else if (act === 'rematch') rematch(b);
+        else if (act === 'next-round' && NS.match && NS.match.clickNextRound) NS.match.clickNextRound(b);
+        else if (act === 'review-case' && NS.match && NS.match.openCaseReview) NS.match.openCaseReview(b.dataset.caseId, { inMatch: b.dataset.inMatch === '1', targetType: b.dataset.target || null });
         else if (act === 'quick-again' || act === 'quick-create' || act === 'quick-invite') quickFollowUp(act, b);
         else if (act === 'join-rematch' && A.pendingRematch) { b.disabled = true; const code = A.pendingRematch.code; A.pendingRematch = null; const r = await joinByCode(code, b); if (!r.ok) b.disabled = false; }
     }
@@ -92803,7 +93411,7 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
             const next = (s.pairings || []).filter(p => p.bracket_round > cur && (p.player_a === me || p.player_b === me)).length;
             return open + next;
         }
-        const total = s.room.format === 'hp' ? 10 : s.room.round_count;
+        const total = s.room.round_count || 10;
         return Math.max(0, total - cur + open);
     }
 
@@ -92844,7 +93452,10 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
         if (gm && gm.showRoute) gm.showRoute('online');
         if (location.hash.startsWith('#room=')) { try { history.replaceState(null, '', location.pathname + location.search + '#/online'); } catch (e) { /* yok */ } }
         if (NS.hub && NS.hub.refreshPublicRooms) NS.hub.refreshPublicRooms();
-        if (hadMatch) refreshRpViews();
+        if (hadMatch) {
+            refreshRpViews();
+            if (NS.hub && NS.hub.loadMatchHistory) NS.hub.loadMatchHistory();
+        }
     }
 
     /** Rövanş: aynı ayarlarla yeni oda, eski odanın kanalında haber ver, arkadaş olanları davet et. */
@@ -92859,7 +93470,7 @@ ${sym('medal', `<circle ${s} cx="12" cy="15" r="5"/><path ${s} d="M8.5 10.5L6 3h
         const oldHandle = NS.rooms;
         const others = s.players.filter(p => p.played && p.user_id !== NS.api.myId()).map(p => p.user_id);
         btn.disabled = true; btn.classList.add('is-loading');
-        const r = await NS.api.createRoom({ mode: room.mode, format: room.format, target: room.target_type, capacity: room.capacity, rounds: room.format === 'rounds' ? room.round_count : null, visibility: room.visibility, timeLimit: room.round_time_limit_sec, seeding: room.bracket_seeding, tekHak: !!room.tek_hak, kategoriGizli: !!room.kategori_gizli });
+        const r = await NS.api.createRoom({ mode: room.mode, format: room.format, target: room.target_type, capacity: room.capacity, rounds: (room.format === 'rounds' || room.format === 'hp') ? room.round_count : null, visibility: room.visibility, timeLimit: room.round_time_limit_sec, seeding: room.bracket_seeding, tekHak: !!room.tek_hak, kategoriGizli: !!room.kategori_gizli });
         btn.disabled = false; btn.classList.remove('is-loading');
         if (!r.ok) { NS.toast(r.error.message); return; }
         const me = NS.rooms.me() || {};

@@ -300,8 +300,8 @@
     // ------------------------------------------------------------ düelloya çağır (ajan P)
     const CH_KEY = 'psikovaka_online_last_challenge';
     function lastChallenge() {
-        try { const v = JSON.parse(localStorage.getItem(CH_KEY) || 'null'); if (v && NS.T.target[v.target] && (v.format === 'rounds' || v.format === 'hp')) return v; } catch (e) { /* yok */ }
-        return { target: 'diagnosis', format: 'rounds' };
+        try { const v = JSON.parse(localStorage.getItem(CH_KEY) || 'null'); if (v && NS.T.target[v.target] && (v.format === 'rounds' || v.format === 'hp')) return { target: v.target, format: v.format, rounds: [3, 5, 7, 10].includes(Number(v.rounds)) ? Number(v.rounds) : 5 }; } catch (e) { /* yok */ }
+        return { target: 'diagnosis', format: 'rounds', rounds: 5 };
     }
     /** Arkadaş satırındaki "Düelloya çağır": küçük ayar sayfası → özel düello odası + davet → lobi. */
     function openChallengeSheet(user) {
@@ -326,6 +326,7 @@
                     <fieldset class="ol-field"><legend class="ol-legend">Hedef</legend>${chips('target', ['diagnosis', 'therapy', 'pharmacology', 'combo'].map(t => ({ v: t, l: T.target[t] })), cur.target, 'Hedef')}</fieldset>
                     <fieldset class="ol-field"><legend class="ol-legend">Biçim</legend>${chips('format', [{ v: 'rounds', l: T.format.rounds }, { v: 'hp', l: T.format.hp }], cur.format, 'Biçim')}
                         <p class="ol-field-note" data-ol-ch-note>${esc(T.formatSub[cur.format])}</p></fieldset>
+                    <fieldset class="ol-field"><legend class="ol-legend">Tur sayısı</legend>${chips('rounds', [3, 5, 7, 10].map(n => ({ v: String(n), l: String(n) })), String(cur.rounds || 5), 'Tur sayısı')}</fieldset>
                 </form>
                 ${st.cls === 'off' ? `<div class="notice">${icon('info')}<span>${esc(user.username)} şu an çevrimdışı. Davet 10 dakika geçerli; bu sürede girerse görür.</span></div>` : ''}
                 <p class="ol-form-error" data-ol-err role="alert"></p>`,
@@ -336,7 +337,7 @@
                 shx.setBusy('go', true);
                 const r = await challenge(user, cur);
                 shx.setBusy('go', false);
-                if (r.ok) { try { localStorage.setItem(CH_KEY, JSON.stringify({ target: cur.target, format: cur.format })); } catch (e) { /* yok */ } shx.close(true); }
+                if (r.ok) { try { localStorage.setItem(CH_KEY, JSON.stringify({ target: cur.target, format: cur.format, rounds: cur.rounds || 5 })); } catch (e) { /* yok */ } shx.close(true); }
                 else { const el = shx.body.querySelector('[data-ol-err]'); if (el) el.textContent = r.error.message; }
             }
         });
@@ -349,7 +350,7 @@
         return sh;
     }
     async function challenge(user, o) {
-        const r = await NS.app.createRoom({ mode: 'duel', format: o.format === 'hp' ? 'hp' : 'rounds', target: o.target, capacity: 2, rounds: o.format === 'hp' ? null : 5, visibility: 'private' });
+        const r = await NS.app.createRoom({ mode: 'duel', format: o.format === 'hp' ? 'hp' : 'rounds', target: o.target, capacity: 2, rounds: Number(o.rounds) || 5, visibility: 'private' });
         if (!r.ok) return r;
         const ch = { roomId: r.data.id, user: { id: user.id, username: user.username, avatar: user.avatar }, inviteId: null, status: 'sending', at: Date.now() };
         NS.app.setChallenge(ch);

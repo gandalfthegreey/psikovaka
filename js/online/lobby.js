@@ -191,7 +191,7 @@
         $('.ol-topbar-side', L.root).hidden = quick;
         $('#olLobbyTitle', L.root).textContent = quick ? `Hızlı eşleşme · ${T.mode[room.mode]}` : NS.roomTitle(room);
         $('#olLobbyCode', L.root).textContent = room.code;
-        const roundsTxt = room.format === 'rounds' ? `${room.round_count} tur` : room.format === 'hp' ? '600 can' : `${room.round_count} tur`;
+        const roundsTxt = room.format === 'hp' ? `600 can · maks. ${room.round_count} tur` : `${room.round_count} tur`;
         $('#olLobbyChips', L.root).innerHTML = `
             <span class="ol-chip-static ol-t-${esc(room.target_type)}">${icon(T.targetIcon[room.target_type])}${esc(T.target[room.target_type])}</span>
             <span class="ol-chip-static">${icon('clock')}${esc(roundsTxt)} · ${Math.round(room.round_time_limit_sec / 60 * 10) / 10} dk</span>
@@ -879,7 +879,12 @@
         });
         if (unsupported) sh.body.querySelectorAll('input, [data-zorluk]').forEach(i => { i.disabled = true; });
         NS.ui.bindZorluk(sh.body);
-        sh.body.addEventListener('change', () => { NS.ui.syncChecked(sh.body); });
+        sh.body.addEventListener('change', () => {
+            NS.ui.syncChecked(sh.body);
+            const curNow = NS.ui.readForm(sh.body, cur);
+            const rNote = sh.body.querySelector('[data-ol-note="rounds"]');
+            if (rNote && curNow.format === 'hp') rNote.textContent = `Can bitene kadar, en fazla ${curNow.rounds || 5} tur.`;
+        });
     }
 
     function cleanupNodes() {

@@ -153,7 +153,10 @@
             A.sig = sig;
             return;
         }
-        if (A.view === view && A.sig === sig) return;
+        if (A.view === view && A.sig === sig) {
+            if (view === 'result' && NS.match && NS.match.updateNextReady) NS.match.updateNextReady();
+            return;
+        }
         A.sig = sig;
         clearView();
         A.view = view;
@@ -202,6 +205,8 @@
         else if (act === 'exit') exitToHub();
         else if (act === 'leagues') { e.preventDefault(); exitToHub(); location.hash = '#/ligler'; }
         else if (act === 'rematch') rematch(b);
+        else if (act === 'next-round' && NS.match && NS.match.clickNextRound) NS.match.clickNextRound(b);
+        else if (act === 'review-case' && NS.match && NS.match.openCaseReview) NS.match.openCaseReview(b.dataset.caseId, { inMatch: b.dataset.inMatch === '1', targetType: b.dataset.target || null });
         else if (act === 'quick-again' || act === 'quick-create' || act === 'quick-invite') quickFollowUp(act, b);
         else if (act === 'join-rematch' && A.pendingRematch) { b.disabled = true; const code = A.pendingRematch.code; A.pendingRematch = null; const r = await joinByCode(code, b); if (!r.ok) b.disabled = false; }
     }
@@ -268,7 +273,7 @@
             const next = (s.pairings || []).filter(p => p.bracket_round > cur && (p.player_a === me || p.player_b === me)).length;
             return open + next;
         }
-        const total = s.room.format === 'hp' ? 10 : s.room.round_count;
+        const total = s.room.round_count || 10;
         return Math.max(0, total - cur + open);
     }
 
@@ -309,7 +314,10 @@
         if (gm && gm.showRoute) gm.showRoute('online');
         if (location.hash.startsWith('#room=')) { try { history.replaceState(null, '', location.pathname + location.search + '#/online'); } catch (e) { /* yok */ } }
         if (NS.hub && NS.hub.refreshPublicRooms) NS.hub.refreshPublicRooms();
-        if (hadMatch) refreshRpViews();
+        if (hadMatch) {
+            refreshRpViews();
+            if (NS.hub && NS.hub.loadMatchHistory) NS.hub.loadMatchHistory();
+        }
     }
 
     /** Rövanş: aynı ayarlarla yeni oda, eski odanın kanalında haber ver, arkadaş olanları davet et. */
@@ -324,7 +332,7 @@
         const oldHandle = NS.rooms;
         const others = s.players.filter(p => p.played && p.user_id !== NS.api.myId()).map(p => p.user_id);
         btn.disabled = true; btn.classList.add('is-loading');
-        const r = await NS.api.createRoom({ mode: room.mode, format: room.format, target: room.target_type, capacity: room.capacity, rounds: room.format === 'rounds' ? room.round_count : null, visibility: room.visibility, timeLimit: room.round_time_limit_sec, seeding: room.bracket_seeding, tekHak: !!room.tek_hak, kategoriGizli: !!room.kategori_gizli });
+        const r = await NS.api.createRoom({ mode: room.mode, format: room.format, target: room.target_type, capacity: room.capacity, rounds: (room.format === 'rounds' || room.format === 'hp') ? room.round_count : null, visibility: room.visibility, timeLimit: room.round_time_limit_sec, seeding: room.bracket_seeding, tekHak: !!room.tek_hak, kategoriGizli: !!room.kategori_gizli });
         btn.disabled = false; btn.classList.remove('is-loading');
         if (!r.ok) { NS.toast(r.error.message); return; }
         const me = NS.rooms.me() || {};

@@ -184,6 +184,7 @@
         publicRooms: [],
         pubTimer: null,
         lbLoaded: false,
+        histLoaded: false,
         rendered: false
     };
 
@@ -272,6 +273,14 @@
                         <div id="olFriendsMount"></div>
                     </section>
 
+                    <section class="ol-section" aria-labelledby="olHistTitle">
+                        <div class="ol-section-head">
+                            <h2 class="ol-section-title" id="olHistTitle">Maç geçmişi</h2>
+                            <button class="icon-btn icon-btn-sm" type="button" data-ol-hub="refresh-hist" aria-label="Geçmişi yenile">${icon('refresh')}</button>
+                        </div>
+                        <div class="ol-hist" id="olHistory" aria-live="polite"></div>
+                    </section>
+
                     <section class="ol-section" aria-labelledby="olLbTitle">
                         <div class="ol-section-head">
                             <h2 class="ol-section-title" id="olLbTitle">Sıralama</h2>
@@ -283,12 +292,14 @@
                 </div>`;
             hub.rendered = true;
             hub.lbLoaded = false;
+            hub.histLoaded = false;
         }
         if (NS.quick) { NS.quick.bindCard(m); NS.quick.renderCard(); }
         if (NS.sinif) NS.sinif.renderHubCard($('#olSinifSlot', m));
         if (NS.friends) NS.friends.renderInto($('#olFriendsMount', m));
         renderPublicRooms();
         startHubLive();
+        if (!hub.histLoaded) loadMatchHistory();
         if (!hub.lbLoaded) loadLeaderboard();
     }
 
@@ -334,7 +345,7 @@
         const myRoom = NS.rooms && NS.rooms.roomId;
         list.innerHTML = hub.publicRooms.map(r => {
             const host = r.host || {};
-            const fmt = `${T.target[r.target_type]} · ${r.format === 'rounds' ? r.round_count + ' tur' : T.format[r.format]}`;
+            const fmt = `${T.target[r.target_type]} · ${r.format === 'rounds' ? r.round_count + ' tur' : r.format === 'hp' ? `${T.format.hp} (${r.round_count} tur)` : T.format[r.format]}`;
             return `
             <div class="ol-pub-row">
                 <span class="ol-pub-icon ol-t-${esc(r.target_type)}">${icon(r.mode === 'tournament' ? 'trophy' : r.mode === 'ffa' ? 'users' : 'swords')}</span>
@@ -374,8 +385,97 @@
             </li>`).join('')}</ol>`;
     }
 
+    function fmtHistDate(iso) {
+        if (!iso) return '';
+        try {
+            const d = new Date(iso);
+            if (!isFinite(d.getTime())) return '';
+            return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        } catch (e) { return ''; }
+    }
+
+    function caseTitle(caseId) {
+        if (!caseId) return '—';
+        const c = NS.match && NS.match.findCase ? NS.match.findCase(caseId) : null;
+        if (!c) return caseId;
+        const gm = NS.game();
+        const diag = gm && gm.diagnoses ? gm.diagnoses.find(d => d.id === c.diagnosisId) : null;
+        return diag ? diag.nameTr : (c.diagnosisId || caseId);
+    }
+
+    async function loadMatchHistory() {
+        const box = hub.mount && $('#olHistory', hub.mount);
+        if (!box) return;
+        hub.histLoaded = true;
+        box.innerHTML = `<div class="ol-skel"></div><div class="ol-skel"></div>`;
+        const localRows = (NS.match && NS.match.loadLocalHistory) ? NS.match.loadLocalHistory() : [];
+        let srvRows = [];
+        if (NS.api && NS.api.getMyMatchHistory) {
+            const r = await NS.api.getMyMatchHistory(15);
+            if (r.ok && Array.isArray(r.data)) srvRows = r.data;
+        }
+        // Sunucu + yerel kayıtları room_id üzerinden birleştir (0010 henüz uygulanmadıysa yerel geçmiş doğrudan çalışır)
+        const byId = new Map();
+        localRows.forEach(item => { if (item && item.room_id) byId.set(item.room_id, item); });
+        srvRows.forEach(item => {
+            if (!item || !item.room_id) return;
+            const prev = byId.get(item.room_id);
+            const mergedRounds = (Array.isArray(item.rounds) && item.rounds.length)
+                ? item.rounds
+                : (prev && Array.isArray(prev.rounds) ? prev.rounds : []);
+            byId.set(item.room_id, Object.assign({}, prev || {}, item, { rounds: mergedRounds }));
+        });
+        const list = Array.from(byId.values())
+            .sort((a, b) => Date.parse(b.finished_at || 0) - Date.parse(a.finished_at || 0))
+            .slice(0, 15);
+        if (!list.length) {
+            box.innerHTML = `<div class="ol-empty">${icon('clock')}<span>Henüz tamamlanmış online maçın yok. Maç bitirdiğinde oynanan tüm vakalar burada saklanır.</span></div>`;
+            return;
+        }
+        box.innerHTML = `<div class="ol-hist-list">${list.map(m => {
+            const rank = Number(m.final_rank) || 0;
+            const rp = Number(m.rp_delta) || 0;
+            const opps = Array.isArray(m.opponents) ? m.opponents : [];
+            const oppTxt = opps.length === 1
+                ? `vs ${opps[0].username || 'Oyuncu'}`
+                : opps.length > 1 ? `${opps.length} rakip` : 'Online maç';
+            const modeTxt = `${T.mode[m.mode] || m.mode || 'Maç'} · ${T.target[m.target_type] || m.target_type || ''}`;
+            const rounds = Array.isArray(m.rounds) ? m.rounds : [];
+            const rpTxt = rp > 0 ? `+${rp} Elo` : rp < 0 ? `−${Math.abs(rp)} Elo` : '0 Elo';
+            const rpCls = rp > 0 ? 'is-plus' : rp < 0 ? 'is-minus' : '';
+            const roundsHtml = rounds.length
+                ? `<ul class="ol-hist-rounds">${rounds.map(rr => {
+                    const hasCase = !!(NS.match && NS.match.findCase && NS.match.findCase(rr.case_id));
+                    const badge = rr.won === true ? '<span class="ol-hist-st is-won">✓</span>' : rr.won === false ? '<span class="ol-hist-st is-lost">✕</span>' : '';
+                    return `<li class="ol-hist-rrow">
+                        <span class="ol-hist-rno">Tur ${rr.round_no}</span>
+                        ${badge}
+                        <span class="ol-hist-rname">${esc(caseTitle(rr.case_id))}</span>
+                        ${hasCase ? `<button class="btn btn-ghost btn-sm" type="button" data-ol-review-case="${esc(rr.case_id)}">📖 İncele</button>` : ''}
+                    </li>`;
+                }).join('')}</ul>`
+                : `<p class="ol-muted ol-small" style="padding:8px 12px;margin:0;">Bu maç için tur kaydı bulunamadı.</p>`;
+            return `<details class="ol-hist-card">
+                <summary class="ol-hist-sum">
+                    <span class="ol-hist-rank${rank === 1 ? ' is-win' : ''}">${rank ? rank + '.' : '—'}</span>
+                    <span class="ol-hist-main">
+                        <span class="ol-hist-title">${esc(modeTxt)} <span class="ol-pub-dim">· ${esc(oppTxt)}</span></span>
+                        <span class="ol-hist-sub">${esc(fmtHistDate(m.finished_at))}${rounds.length ? ` · ${rounds.length} vaka` : ''}${m.total_score != null ? ` · ${m.total_score} puan` : ''}</span>
+                    </span>
+                    <span class="ol-hist-rp ${rpCls}">${esc(rpTxt)}</span>
+                </summary>
+                ${roundsHtml}
+            </details>`;
+        }).join('')}</div>`;
+    }
+
     function bindHub() {
         hub.mount.addEventListener('click', (e) => {
+            const rev = e.target.closest('[data-ol-review-case]');
+            if (rev && NS.match && NS.match.openCaseReview) {
+                NS.match.openCaseReview(rev.dataset.olReviewCase, { inMatch: false });
+                return;
+            }
             const b = e.target.closest('[data-ol-hub]');
             const j = e.target.closest('[data-ol-joincode]');
             const g = NS.game();
@@ -388,6 +488,7 @@
             else if (act === 'username' && g && g.openUsernameModal) g.openUsernameModal();
             else if (act === 'retry') location.reload();
             else if (act === 'refresh-pub') { hub.pubLoaded = false; renderPublicRooms(); refreshPublicRooms(); }
+            else if (act === 'refresh-hist') loadMatchHistory();
             else if (act === 'refresh-lb') loadLeaderboard();
         });
         hub.mount.addEventListener('submit', (e) => {
@@ -436,10 +537,9 @@
         return d;
     }
     function roundsFor(s) {
-        if (s.format === 'hp') return 10;
         if (s.format === 'battle') return s.capacity - 1;
         if (s.format === 'bracket') return s.capacity === 8 ? 3 : 2;
-        return s.rounds;
+        return s.rounds || 5;
     }
 
     /** Ayar formu HTML'i (oda kurma ve lobi ayarları ortak). opts.locked: mod/biçim değiştirilemez */
@@ -477,11 +577,12 @@
                 ${chips('capacity', [4, 8].filter(n => !o.minCapacity || n >= o.minCapacity).map(n => ({ v: n, l: n + ' kişi' })), s.capacity, 'Kişi sayısı')}
                 <p class="ol-field-note">Oda dolmadan maç başlamaz.</p></fieldset>`;
         }
-        if (s.format === 'rounds') {
-            html += `<fieldset class="ol-field"><legend class="ol-legend">Tur sayısı</legend>
-                ${chips('rounds', [3, 5, 7, 10].map(n => ({ v: n, l: String(n) })), s.rounds, 'Tur sayısı')}</fieldset>`;
+        if (s.format === 'rounds' || s.format === 'hp') {
+            html += `<fieldset class="ol-field"><legend class="ol-legend">${s.format === 'hp' ? 'Maksimum tur sayısı' : 'Tur sayısı'}</legend>
+                ${chips('rounds', [3, 5, 7, 10].map(n => ({ v: n, l: String(n) })), s.rounds || 5, 'Tur sayısı')}
+                ${s.format === 'hp' ? `<p class="ol-field-note" data-ol-note="rounds">Can bitene kadar, en fazla ${s.rounds || 5} tur.</p>` : ''}</fieldset>`;
         } else {
-            html += `<p class="ol-field-note ol-rounds-note">${icon('info')}<span>${s.format === 'hp' ? 'Can bitene kadar, en fazla 10 tur.' : `Tur sayısı kişi sayısına göre: ${roundsFor(s)} tur.`}</span></p>`;
+            html += `<p class="ol-field-note ol-rounds-note">${icon('info')}<span>Tur sayısı kişi sayısına göre: ${roundsFor(s)} tur.</span></p>`;
         }
         if (s.format === 'bracket' && !o.locked) {
             html += `<fieldset class="ol-field"><legend class="ol-legend">Eşleştirme</legend>
@@ -557,6 +658,8 @@
                 syncChecked(sh.body);
                 const note = sh.body.querySelector('[data-ol-note="target"]');
                 if (note) note.textContent = T.targetSub[s.target];
+                const rNote = sh.body.querySelector('[data-ol-note="rounds"]');
+                if (rNote && s.format === 'hp') rNote.textContent = `Can bitene kadar, en fazla ${s.rounds || 5} tur.`;
             }
         });
         return sh;
@@ -571,5 +674,5 @@
     }
 
     NS.ui = { sheet, confirm, closeAllSheets, banner, closeBanner, setNavBadge, playerChip, settingsForm, readForm, syncChecked, roundsFor, defaultsFor, bindZorluk };
-    NS.hub = { mount: mountHub, render: renderHub, refreshPublicRooms, renderPublicRooms, loadLeaderboard, openCreateSheet, state: hubState, stop: stopHubLive };
+    NS.hub = { mount: mountHub, render: renderHub, refreshPublicRooms, renderPublicRooms, loadLeaderboard, loadMatchHistory, openCreateSheet, state: hubState, stop: stopHubLive };
 })(typeof window !== 'undefined' ? window : globalThis);
